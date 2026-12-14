@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>安台｜季度排課與個案管理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal:#0d4a44; --teal2:#0a3833; --teal-soft:#dcebe6; --ink:#22312e; --muted:#5d6f6a;
+    --bg:#f6f1e6; --card:#fffdf7; --line:#ddd3bd; --line2:#e9e1cd;
+    --amber:#9a6a00; --amber-bg:#fdf0d2; --red:#a52a21; --red-bg:#fbe7e3;
+    --green:#1c6b3c; --green-bg:#e2f2e4; --blue:#20548f; --blue-bg:#e3edf9;
+    --gray-bg:#eceade; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));font-size:15px;line-height:1.55}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]),textarea{min-height:2.25rem}
+  button{font:inherit;cursor:pointer;border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:9px;padding:.42rem .9rem;font-weight:700}
+  button.ghost{background:transparent;color:var(--teal)}
+  button.plain{background:var(--gray-bg);color:var(--ink);border-color:var(--line)}
+  button.danger{background:var(--red);border-color:var(--red)}
+  button.warn{background:#fff;border-color:var(--amber);color:var(--amber)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.sm{min-height:2rem;padding:.2rem .6rem;font-size:.85rem;border-radius:7px}
+  input,select,textarea{font:inherit;padding:.42rem .55rem;border:1px solid #bdb294;border-radius:8px;background:#fff;color:var(--ink);max-width:100%}
+  input[type="checkbox"],input[type="radio"]{width:1.15rem;height:1.15rem;accent-color:var(--teal)}
+  label{display:block;font-weight:700;font-size:.88rem;margin-bottom:.25rem}
+  .demo-strip{position:sticky;top:0;z-index:60;background:#7c1d14;color:#fff;text-align:center;font-weight:900;
+    padding:.45rem .6rem;font-size:.95rem;letter-spacing:.04em}
+  header.top{background:var(--teal2);color:#fff;padding:.7rem 1rem .8rem}
+  .top-in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
+  .brand{font-weight:900;font-size:1.12rem}
+  .brand small{display:block;font-weight:500;font-size:.78rem;opacity:.85}
+  .rolebox{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+  .rolebox select{background:#fff}
+  .rolebox .who{font-size:.82rem;opacity:.9}
+  nav.tabs{background:var(--teal);position:sticky;top:2.35rem;z-index:55}
+  .tabs-in{max-width:1180px;margin:0 auto;display:flex;gap:.25rem;padding:.35rem .6rem;overflow-x:auto}
+  .tabs button{background:transparent;border-color:transparent;color:#dcebe6;font-weight:700;border-radius:8px;white-space:nowrap;min-height:2.5rem;padding:.4rem .95rem}
+  .tabs button[aria-selected="true"]{background:#fff;color:var(--teal2)}
+  main{max-width:1180px;margin:0 auto;padding:1rem .8rem 3rem}
+  .view{display:none}.view.on{display:block}
+  h2{font-size:1.25rem;margin:.2rem 0 .7rem;color:var(--teal2)}
+  h3{font-size:1.02rem;margin:1.1rem 0 .5rem;color:var(--teal2)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1rem;margin-bottom:.9rem}
+  .grid{display:grid;gap:.8rem}
+  @media(min-width:760px){.grid.c2{grid-template-columns:1fr 1fr}.grid.c4{grid-template-columns:repeat(4,1fr)}.grid.c3{grid-template-columns:repeat(3,1fr)}}
+  .stat b{font-size:1.7rem;color:var(--teal2);display:block;line-height:1.15}
+  .stat .lbl{font-weight:900}
+  .stat ul{margin:.35rem 0 0;padding-left:1.1rem}
+  .tag{display:inline-block;border-radius:999px;padding:.08rem .55rem;font-size:.78rem;font-weight:800;vertical-align:middle;white-space:nowrap}
+  .t-green{background:var(--green-bg);color:var(--green)} .t-red{background:var(--red-bg);color:var(--red)}
+  .t-amber{background:var(--amber-bg);color:var(--amber)} .t-blue{background:var(--blue-bg);color:var(--blue)}
+  .t-gray{background:var(--gray-bg);color:#555} .t-teal{background:var(--teal-soft);color:var(--teal2)}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{border-bottom:1px solid var(--line2);padding:.5rem .45rem;text-align:left;vertical-align:top}
+  th{color:var(--teal2);font-size:.83rem;white-space:nowrap}
+  .tblwrap{overflow-x:auto}
+  .rowflex{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+  .muted{color:var(--muted);font-size:.88rem}
+  .small{font-size:.85rem}
+  .field{margin-bottom:.7rem}
+  .formgrid{display:grid;gap:.7rem}
+  @media(min-width:760px){.formgrid{grid-template-columns:repeat(3,1fr)}.formgrid .wide{grid-column:span 2}}
+  .slotgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem}
+  .slotgrid label{display:flex;gap:.35rem;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:.45rem .4rem;font-weight:500;font-size:.85rem;margin:0;min-height:2.6rem}
+  .weekgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:.45rem}
+  .daycol{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.5rem;min-height:7rem}
+  .daycol h4{margin:.1rem 0 .45rem;font-size:.9rem;color:var(--teal2)}
+  .evt{border-radius:8px;padding:.4rem .5rem;font-size:.83rem;margin-bottom:.4rem;border:1px solid}
+  .evt.sess{background:var(--teal-soft);border-color:#b7d2c9}
+  .evt.fixed{background:var(--gray-bg);border-color:var(--line);color:#555}
+  .evt.closed{background:var(--red-bg);border-color:#eec5bf;color:var(--red)}
+  .evt.stop{background:var(--red-bg);border-color:#eec5bf}
+  .evt.pend{background:var(--amber-bg);border-color:#ecd9a0}
+  @media(max-width:700px){.weekgrid{grid-template-columns:1fr 1fr}.slotgrid{grid-template-columns:repeat(2,1fr)}}
+  .sess-card{border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem;margin-bottom:.55rem;background:var(--card)}
+  .sess-card.stop{border-color:#e0a49d;background:#fdf3f1}
+  .sess-card.pend{border-color:#dcc27a;background:#fffaf0}
+  .notice{border-radius:10px;padding:.7rem .9rem;margin-bottom:.8rem;font-size:.92rem}
+  .notice.amber{background:var(--amber-bg);border:1px solid #ecd9a0}
+  .notice.blue{background:var(--blue-bg);border:1px solid #bcd2ec}
+  .notice.red{background:var(--red-bg);border:1px solid #eec5bf}
+  dialog{border:1px solid var(--line);border-radius:14px;padding:1.1rem;max-width:min(92vw,30rem);background:var(--card);color:var(--ink)}
+  dialog::backdrop{background:rgba(20,30,28,.5)}
+  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 1rem);
+    background:var(--teal2);color:#fff;padding:.6rem 1.1rem;border-radius:999px;font-weight:700;z-index:99;display:none;max-width:92vw;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+  .searchbar{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem}
+  .searchbar input{flex:1;min-width:10rem}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:.15rem .8rem;font-size:.93rem}
+  .kv dt{color:var(--muted);font-weight:700}.kv dd{margin:0}
+  .diffbox{background:var(--blue-bg);border-radius:8px;padding:.45rem .7rem;font-size:.9rem;margin-top:.4rem}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  a{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="demo-strip">示範版｜請勿輸入真實個案資料</div>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">安台失智照護據點<small>季度排課與個案管理・示範資料（皆為虛構）・示範今日：2026-12-10（四）</small></div>
+    <div class="rolebox">
+      <label class="sr" for="roleSel">切換示範角色</label>
+      <select id="roleSel" aria-label="切換示範角色">
+        <option value="admin">管理員</option>
+        <option value="staff">據點工作人員</option>
+        <option value="lecturer">講師</option>
+      </select>
+      <span id="lecturerWho" style="display:none">
+        <label class="sr" for="asLecturer">以哪位講師身分</label>
+        <select id="asLecturer" aria-label="以哪位講師身分"></select>
+      </span>
+      <span class="who">角色切換僅供演示，非登入或權限隔離</span>
+      <button class="warn sm" id="resetBtn" type="button">重設示範資料</button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="主要功能">
+  <div class="tabs-in" role="tablist">
+    <button role="tab" data-view="home" aria-selected="true">總覽</button>
+    <button role="tab" data-view="schedule" aria-selected="false">季度排課</button>
+    <button role="tab" data-view="avail" aria-selected="false">講師填報</button>
+    <button role="tab" data-view="cases" aria-selected="false" id="tabCases">個案與量表</button>
+  </div>
+</nav>
+<main>
+  <section class="view on" id="view-home"></section>
+  <section class="view" id="view-schedule"></section>
+  <section class="view" id="view-avail"></section>
+  <section class="view" id="view-cases"></section>
+</main>
+<div id="toast" role="status"></div>
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+
+<script>
+"use strict";
+/* ============ 基本工具 ============ */
+var DEMO_TODAY = "2026-12-10";
+var TIMES = ["09:00","10:00","11:00","14:00","15:00"];
+var WD = ["日","一","二","三","四","五","六"];
+function pad(n){return (n<10?"0":"")+n;}
+function dstr(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function parseD(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function addDays(s,n){var d=parseD(s);d.setDate(d.getDate()+n);return dstr(d);}
+function addMonths(s,n){var d=parseD(s);d.setMonth(d.getMonth()+n);return dstr(d);}
+function wdOf(s){return parseD(s).getDay();}
+function fmtD(s){if(!s)return "—";var d=parseD(s);return s+"（"+WD[d.getDay()]+")";}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function uid(){return "x"+Math.random().toString(36).slice(2,9);}
+function weekRange(s){var d=parseD(s);var off=(d.getDay()+6)%7;var mon=addDays(s,-off);return [mon,addDays(mon,6)];}
+function $(id){return document.getElementById(id);}
+
+/* ============ 種子資料（全為虛構） ============ */
+function seed(){
+  return {
+    role:"admin", asLecturer:"lec-lin", view:"home", weekAnchor:"2027-01-04", caseSel:null, caseQuery:"",
+    quarter:{ name:"2027 年第一季", deadline:"2026-12-05", start:"2027-01-04", end:"2027-03-31",
+      closedDays:[{date:"2027-02-17", label:"春節休站（測試休站日）"}],
+      fixedActivities:[
+        {weekday:1,time:"09:00",name:"血壓量測站（固定活動）"},
+        {weekday:3,time:"14:00",name:"據點共餐備餐（固定活動）"}
+      ]},
+    course:{ name:"認知促進班", sessions:12, durationMin:60, termStart:"2027-01-06", termEnd:"2027-03-31",
+      makeupEnd:"2027-04-14", primary:"lec-lin", eligible:["lec-lin","lec-chen"] },
+    lecturers:[
+      { id:"lec-lin", name:"林小芬（虛構）", kind:"主講師", qualified:true, submitStatus:"已填報", unavailable:false,
+        eff:{ weekly:["3-10:00","3-14:00"], extra:[], leaves:[{date:"2027-01-20",note:"家中有事"}] }, pending:null },
+      { id:"lec-chen", name:"陳志明（虛構）", kind:"代課講師", qualified:true, submitStatus:"已填報", unavailable:false,
+        eff:{ weekly:["3-10:00","3-14:00","5-10:00"], extra:[{date:"2027-03-26",time:"10:00"}], leaves:[] },
+        pending:{ weekly:["3-10:00","3-14:00","5-10:00","5-14:00"], extra:[{date:"2027-03-26",time:"10:00"}], leaves:[], note:"截止後補填：週五下午也可加開", submittedAt:"2026-12-08" } },
+      { id:"lec-wang", name:"王美玲（虛構）", kind:"講師", qualified:true, submitStatus:"未填報", unavailable:false,
+        eff:{ weekly:[], extra:[], leaves:[] }, pending:null }
+    ],
+    staff:["李佳蓉（虛構）","周建宏（虛構）"],
+    schedule:{ status:"未產生", sessions:[], gaps:[], generatedAt:null, stats:null },
+    leaveRequests:[],
+    todos:[],
+    scales:[
+      {name:"MMSE 簡易智能量表", version:"第 2 版", max:30},
+      {name:"MoCA 蒙特利爾認知評估", version:"第 1 版", max:30},
+      {name:"認知課程前後測量表", version:"第 1 版", max:30},
+      {name:"IADL 工具性日常生活量表", version:"第 1 版", max:24}
+    ],
+    cases:[
+      { id:"case-1", name:"林月娥（虛構）", code:"A001", status:"在案", intake:"2026-06-08", closeDate:"", note:"女，78 歲，輕度失智，女兒為主要照顧者。",
+        attendance:[{date:"2026-11-25",st:"出席"},{date:"2026-12-02",st:"出席"},{date:"2026-12-09",st:"缺席（請假）"}],
+        assessments:[
+          {id:uid(),cat:"定期評估",scale:"MMSE 簡易智能量表",version:"第 2 版",date:"2026-06-11",assessor:"李佳蓉（虛構）",st:"已施測",score:24,note:"基線施測"},
+          {id:uid(),cat:"課程前後測",scale:"認知課程前後測量表",version:"第 1 版",date:"2026-09-02",assessor:"李佳蓉（虛構）",st:"已施測",score:18,note:"課程前測"}
+        ],
+        dice:[{id:uid(),date:"2026-11-18",behavior:"下午時段反覆詢問何時回家，情緒焦躁。",cause:"可能與疲倦及環境吵雜有關。",intervention:"安排安靜角落休息、由熟悉的工作人員陪伴並轉移注意力至懷舊照片。",follow:"一週後同類情形減少為偶發，持續觀察。"}]},
+      { id:"case-2", name:"王大同（虛構）", code:"A002", status:"在案", intake:"2026-08-03", closeDate:"", note:"男，82 歲，中度失智，與配偶同住。",
+        attendance:[{date:"2026-11-25",st:"出席"},{date:"2026-12-02",st:"停課（不計缺席）"},{date:"2026-12-09",st:"出席"}],
+        assessments:[
+          {id:uid(),cat:"定期評估",scale:"MMSE 簡易智能量表",version:"第 2 版",date:"2026-08-06",assessor:"周建宏（虛構）",st:"已施測",score:21,note:"基線施測"},
+          {id:uid(),cat:"定期評估",scale:"MoCA 蒙特利爾認知評估",version:"第 1 版",date:"2026-08-06",assessor:"周建宏（虛構）",st:"未施測",score:null,note:"當日精神不佳，待改期"}
+        ],
+        dice:[
+          {id:uid(),date:"2026-10-14",behavior:"用餐時拒食並推開餐盤。",cause:"疑似不習慣餐點口味，且當日上午活動量較大。",intervention:"調整餐點質地與份量，先提供少量熟悉食物。",follow:"隔週用餐量恢復約八成。"},
+          {id:uid(),date:"2026-11-20",behavior:"午休後找不到自己的座位而徘徊。",cause:"座位標示不明顯。",intervention:"座位加上大字名牌與照片標示。",follow:"徘徊次數明顯減少。"}
+        ]},
+      { id:"case-3", name:"張秀英（虛構）", code:"A003", status:"已結案", intake:"2026-03-02", closeDate:"2026-11-30", note:"因搬家遷出服務區域結案。",
+        attendance:[{date:"2026-11-18",st:"出席"}],
+        assessments:[
+          {id:uid(),cat:"定期評估",scale:"MMSE 簡易智能量表",version:"第 1 版",date:"2026-03-05",assessor:"李佳蓉（虛構）",st:"已施測",score:26,note:"基線施測"},
+          {id:uid(),cat:"定期評估",scale:"MMSE 簡易智能量表",version:"第 2 版",date:"2026-09-03",assessor:"李佳蓉（虛構）",st:"已施測",score:25,note:"版本已更新，與前次不可直接比分"},
+          {id:uid(),cat:"定期評估",scale:"IADL 工具性日常生活量表",version:"第 1 版",date:"2026-09-03",assessor:"李佳蓉（虛構）",st:"不適用",score:null,note:"該量表不適用於本個案情境"}
+        ],
+        dice:[]}
+    ]
+  };
+}
+
+/* ============ 狀態存取（瀏覽器暫存） ============ */
+var KEY="antai-demo-v3";
+var S;
+try{ var raw=localStorage.getItem(KEY); S = raw ? JSON.parse(raw) : seed(); }catch(e){ S = seed(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function lec(id){ return S.lecturers.find(function(l){return l.id===id;}); }
+function lecName(id){ var l=lec(id); return l? l.name : "（未指定）"; }
+function isAdmin(){ return S.role==="admin"; }
+function isStaff(){ return S.role==="staff"; }
+function isLecturer(){ return S.role==="lecturer"; }
+function canSeeCases(){ return S.role!=="lecturer"; }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(function(){t.style.display="none";},2600); }
+function openDlg(html){ $("dlgBody").innerHTML=html; var d=$("dlg"); if(!d.open) d.showModal(); }
+function closeDlg(){ var d=$("dlg"); if(d.open) d.close(); }
+
+/* ============ 可用性與衝突檢查 ============ */
+function isClosed(date){ return S.quarter.closedDays.some(function(c){return c.date===date;}); }
+function fixedAt(date,time){ var w=wdOf(date); return S.quarter.fixedActivities.find(function(f){return f.weekday===w && f.time===time;}) || null; }
+function availInfo(l, date, time){
+  // 回傳 {ok, via} ；檢查請假、每週固定、單日加開
+  var leave = l.eff.leaves.find(function(x){return x.date===date;});
+  if(leave) return {ok:false, reason:"講師當日請假"};
+  var key = wdOf(date)+"-"+time;
+  if(l.eff.weekly.indexOf(key)>=0) return {ok:true, via:"每週固定"};
+  if(l.eff.extra.some(function(x){return x.date===date && x.time===time;})) return {ok:true, via:"單日加開"};
+  return {ok:false, reason:"講師該時段未填有空"};
+}
+function slotBlock(date, time, lecturerId, excludeId){
+  // 回傳 null 表示可排，否則回傳原因字串（單軌：同一時間全據點只開一堂）
+  if(date < S.course.termStart || date > S.course.makeupEnd) return "超出課程期別允許日期（"+S.course.termStart+" ～ "+S.course.makeupEnd+"）";
+  if(isClosed(date)) return "當日為休站日";
+  var f=fixedAt(date,time); if(f) return "與固定活動衝突："+f.name;
+  var other=S.schedule.sessions.find(function(x){return x.id!==excludeId && x.date===date && x.time===time && x.status!=="停課";});
+  if(other) return "同一時間已有其他課堂（單軌）：第 "+other.n+" 堂";
+  var l=lec(lecturerId); if(!l) return "講師不存在";
+  if(S.course.eligible.indexOf(lecturerId)<0 || !l.qualified) return "講師不具本課程授課資格";
+  if(l.unavailable) return "講師本季無法授課";
+  var a=availInfo(l,date,time); if(!a.ok) return a.reason;
+  return null;
+}
+
+/* ============ 排課引擎（讀目前設定與已生效填報即時計算） ============ */
+function generateSchedule(){
+  var c=S.course, N=c.sessions;
+  var stats={closedExcluded:0, fixedConflict:0, leaveExcluded:0, primarySlots:0};
+  var cands=[]; // {date,time,lecturerId,pattern}
+  var d=c.termStart;
+  while(d<=c.makeupEnd){
+    for(var ti=0; ti<TIMES.length; ti++){
+      var t=TIMES[ti];
+      if(isClosed(d)){ stats.closedExcluded++; continue; }
+      if(fixedAt(d,t)){ stats.fixedConflict++; continue; }
+      var pl=lec(c.primary);
+      if(pl && !pl.unavailable){
+        if(pl.eff.leaves.some(function(x){return x.date===d;})){ stats.leaveExcluded++; }
+        else{
+          var a=availInfo(pl,d,t);
+          if(a.ok){ cands.push({date:d,time:t,lecturerId:pl.id,pattern:wdOf(d)+"-"+t,via:a.via}); stats.primarySlots++; }
+        }
+      }
+    }
+    d=addDays(d,1);
+  }
+  // 優先同星期同時段：依主講師可用 pattern 的堂數排序
+  var freq={}; cands.forEach(function(x){ freq[x.pattern]=(freq[x.pattern]||0)+1; });
+  var patterns=Object.keys(freq).sort(function(a,b){return freq[b]-freq[a];});
+  var picked=[], used={};
+  patterns.forEach(function(p){
+    cands.filter(function(x){return x.pattern===p;}).sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(x){
+      if(picked.length>=N) return;
+      if(used[x.date+" "+x.time] || used["d"+x.date]) return;
+      picked.push(x); used[x.date+" "+x.time]=1; used["d"+x.date]=1;
+    });
+  });
+  picked.sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1;});
+  var sessions=picked.map(function(x,i){
+    return { id:uid(), n:i+1, date:x.date, time:x.time, lecturerId:x.lecturerId,
+      kind: x.date>c.termEnd ? "補課" : "正課", via:x.via, locked:false, status:"已排", prev:null, stopReason:"" };
+  });
+  var gaps=[];
+  if(sessions.length<N){
+    var missing=N-sessions.length;
+    // 收集代課講師全部可行時段（合格、可用、無衝突、未被已排堂次占用），再逐堂分配、不得重複配給
+    var pool=[];
+    S.course.eligible.forEach(function(lid){
+      if(lid===c.primary) return; var l=lec(lid); if(!l||l.unavailable) return;
+      var dd=c.termStart;
+      while(dd<=c.makeupEnd){
+        TIMES.forEach(function(t){
+          if(sessions.some(function(s){return s.date===dd&&s.time===t;})) return;
+          if(isClosed(dd) || fixedAt(dd,t) || !l.qualified) return;
+          if(availInfo(l,dd,t).ok) pool.push({date:dd,time:t,lecturerId:lid});
+        });
+        dd=addDays(dd,1);
+      }
+    });
+    pool.sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1;});
+    var ptr=0;
+    for(var k=0;k<missing;k++){
+      var mine=[];
+      while(ptr<pool.length && mine.length<2){ mine.push(pool[ptr]); ptr++; }
+      gaps.push({ n:sessions.length+k+1,
+        reason:"主講師在期別範圍內可用時段不足（可用 "+stats.primarySlots+" 個時段；休站日排除 "+stats.closedExcluded+" 個時段、固定活動衝突 "+stats.fixedConflict+" 個時段、講師請假排除 "+stats.leaveExcluded+" 個時段），已排 "+sessions.length+"／"+N+" 堂。",
+        suggestions: mine.map(function(o){return "代課講師 "+lecName(o.lecturerId)+" 於 "+fmtD(o.date)+" "+o.time+" 有空且無衝突（此時段已保留給本堂，不重複配給其他缺課），可協調代課，或調整講師時段／期別設定後重新產生課表";}) });
+    }
+  }
+  S.schedule={ status:"草稿", sessions:sessions, gaps:gaps, generatedAt:DEMO_TODAY, stats:stats };
+  save();
+  return {filled:sessions.length, total:N};
+}
+function findSubstitute(sess){
+  var out=[];
+  S.course.eligible.forEach(function(lid){
+    if(lid===sess.lecturerId) return; var l=lec(lid); if(!l||l.unavailable) return;
+    if(slotBlock(sess.date,sess.time,lid,sess.id)===null) out.push({lecturerId:lid,date:sess.date,time:sess.time});
+  });
+  return out;
+}
+function findMakeup(sess){
+  var out=[]; var d=addDays(sess.date,1);
+  while(d<=S.course.makeupEnd && out.length<3){
+    TIMES.forEach(function(t){
+      if(out.length>=3) return;
+      if(slotBlock(d,t,sess.lecturerId,sess.id)===null) out.push({date:d,time:t,lecturerId:sess.lecturerId});
+    });
+    d=addDays(d,1);
+  }
+  // 同星期同時段優先
+  out.sort(function(a,b){ var sa=(wdOf(a.date)===wdOf(sess.date)&&a.time===sess.time)?0:1, sb=(wdOf(b.date)===wdOf(sess.date)&&b.time===sess.time)?0:1; return sa-sb || (a.date<b.date?-1:1); });
+  return out;
+}
+
+/* ============ 複評計算（示範規則） ============ */
+function nextReview(c){
+  var ms=c.assessments.filter(function(a){return a.cat==="定期評估" && a.scale.indexOf("MMSE")===0 && a.st==="已施測";})
+    .sort(function(a,b){return a.date<b.date?-1:1;});
+  if(!ms.length) return null;
+  var base=ms[0].date, latest=ms[ms.length-1].date;
+  return { base:base, latest:latest, next:addMonths(latest,6) };
+}
+/* ============ 總覽 ============ */
+function statusTag(st){
+  var map={"已排":"t-teal","已發布":"t-blue","已完成":"t-green","停課":"t-red","待調整":"t-amber","草稿":"t-amber","未產生":"t-gray","已填報":"t-green","未填報":"t-red","本季無法授課":"t-gray","待確認":"t-amber","已確認":"t-green","已駁回":"t-gray","在案":"t-green","已結案":"t-gray","已施測":"t-green","未施測":"t-amber","不適用":"t-gray"};
+  return '<span class="tag '+(map[st]||"t-gray")+'">'+esc(st)+'</span>';
+}
+function renderHome(){
+  var el=$("view-home");
+  var unfilled=S.lecturers.filter(function(l){return l.submitStatus==="未填報";});
+  var pendAvail=S.lecturers.filter(function(l){return l.pending;});
+  var pendLeave=S.leaveRequests.filter(function(r){return r.status==="待確認";});
+  var gaps=S.schedule.gaps||[];
+  var wr=weekRange(DEMO_TODAY);
+  var dueCases=[];
+  if(canSeeCases()){
+    S.cases.forEach(function(c){ if(c.status!=="在案")return; var nr=nextReview(c); if(nr && nr.next>=wr[0] && nr.next<=wr[1]) dueCases.push({c:c,nr:nr}); });
+  }
+  var doneN=S.schedule.sessions.filter(function(s){return s.status==="已完成";}).length;
+  var stopN=S.schedule.sessions.filter(function(s){return s.status==="停課";}).length;
+  var h='<h2>總覽・'+esc(S.quarter.name)+'</h2>';
+  h+='<div class="grid c4">';
+  h+='<div class="card stat"><span class="lbl">尚未填報講師</span><b>'+unfilled.length+' 人</b>'+(unfilled.length?'<ul>'+unfilled.map(function(l){return '<li>'+esc(l.name)+'</li>';}).join("")+'</ul>':'<div class="muted">全員已填報</div>')+'</div>';
+  h+='<div class="card stat"><span class="lbl">待確認事項</span><b>'+(pendLeave.length+pendAvail.length)+' 件</b><ul><li>發布後請假待確認：'+pendLeave.length+' 件</li><li>截止後時段變更待審：'+pendAvail.length+' 件</li></ul></div>';
+  h+='<div class="card stat"><span class="lbl">排不出的課</span><b>'+gaps.length+' 堂</b>'+(gaps.length?'<div class="muted">最新草稿仍有空缺，詳見「季度排課」。</div>':'<div class="muted">'+(S.schedule.status==="未產生"?"尚未產生課表":"目前無空缺")+'</div>')+'</div>';
+  if(canSeeCases()){
+    h+='<div class="card stat"><span class="lbl">本週待複評</span><b>'+dueCases.length+' 人</b>'+(dueCases.length?'<ul>'+dueCases.map(function(x){return '<li>'+esc(x.c.name)+'：'+fmtD(x.nr.next)+'</li>';}).join("")+'</ul>':'<div class="muted">本週（'+wr[0]+' ～ '+wr[1]+'）無到期複評</div>')+'</div>';
+  } else {
+    var mine=S.schedule.status==="已發布"? S.schedule.sessions.filter(function(s){return s.lecturerId===S.asLecturer && s.status!=="停課";}).length : 0;
+    h+='<div class="card stat"><span class="lbl">我的已發布課堂</span><b>'+mine+' 堂</b><div class="muted">僅顯示已發布版本</div></div>';
+  }
+  h+='</div>';
+  h+='<div class="card"><h3 style="margin-top:0">本季進度</h3><div class="rowflex">'
+    +'<span>課表狀態：'+statusTag(S.schedule.status)+'</span>'
+    +'<span>已完成 <b>'+doneN+'</b>／原定 '+S.course.sessions+' 堂</span>'
+    +'<span>停課 '+stopN+' 堂（不計完成、也不算長輩缺席）</span>'
+    +'<span>填報截止：'+fmtD(S.quarter.deadline)+'（已截止，之後的變更需管理員核准）</span></div>'
+    +'<p class="muted" style="margin:.5rem 0 0">完成數以管理員或獲授權員工課後標記「已完成」為準；「已發布」不等於「已完成」。</p></div>';
+  var openTodos=S.todos.filter(function(t){return !t.done;});
+  if(!isLecturer()){
+    h+='<div class="card"><h3 style="margin-top:0">停課通知待辦（'+openTodos.length+' 件未完成）</h3>';
+    if(!S.todos.length) h+='<p class="muted">目前沒有停課待辦。課程標記停課時，系統會自動建立一筆待辦，指派據點人員以官方 LINE 自行通知家屬（本頁不自動傳送）。</p>';
+    else h+=todoTable(S.todos);
+    h+='</div>';
+  }
+  if(pendLeave.length && !isLecturer()){
+    h+='<div class="card"><h3 style="margin-top:0">待確認請假</h3>'+leaveReqList(pendLeave)+'</div>';
+  }
+  h+='<div class="card"><h3 style="margin-top:0">三步試玩路徑</h3><ol style="margin:.3rem 0;padding-left:1.3rem">'
+    +'<li><b>排課：</b>到「講師填報」改一位講師的時段（截止後變更先到管理員待審核准）→ 回「季度排課」按「產生課表」，週課表與空缺會依新時段重算。</li>'
+    +'<li><b>請假與停課：</b>發布課表後，切到講師角色對某一堂提出請假 → 管理員確認後該堂變「待調整」，可套用代課／補課；兩者都沒有時可正式標記「停課」，並產生通知待辦。</li>'
+    +(canSeeCases()?'<li><b>個案複評：</b>到「個案與量表」選一位個案 → 新增一筆 0 分的定期評估 → 重新整理頁面，紀錄仍在且顯示「已施測・0 分」，不會變成未施測。</li>':'<li><b>講師視角：</b>講師看不到個案頁，也看不到課表草稿與鎖定標記，只看得到自己的已發布課表。</li>')
+    +'</ol></div>';
+  el.innerHTML=h;
+}
+function todoTable(list){
+  var h='<div class="tblwrap"><table><thead><tr><th>停課堂次</th><th>負責通知</th><th>家屬通知（官方 LINE 由人員自行傳送）</th><th></th></tr></thead><tbody>';
+  list.forEach(function(t){
+    h+='<tr><td>'+esc(t.sessionLabel)+'<div class="muted small">原因：'+esc(t.reason)+'</div></td><td>'+esc(t.assignee)+'</td><td>'+(t.done?statusTag("已完成"):'<span class="tag t-amber">未完成</span>')+'</td>'
+      +'<td>'+(t.done?'':'<button class="sm" data-act="todo-done" data-id="'+t.id+'">標記已通知</button>')+'</td></tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+function leaveReqList(list){
+  var h='<div class="tblwrap"><table><thead><tr><th>講師</th><th>堂次</th><th>原因</th><th>狀態</th><th></th></tr></thead><tbody>';
+  list.forEach(function(r){
+    var s=S.schedule.sessions.find(function(x){return x.id===r.sessionId;});
+    h+='<tr><td>'+esc(lecName(r.lecturerId))+'</td><td>'+(s?('第 '+s.n+' 堂・'+fmtD(s.date)+' '+s.time):'—')+'</td><td>'+esc(r.reason)+'</td><td>'+statusTag(r.status)+'</td><td class="rowflex">'
+      +(r.status==="待確認" && isAdmin()? '<button class="sm" data-act="leave-ok" data-id="'+r.id+'">確認請假</button><button class="sm plain" data-act="leave-no" data-id="'+r.id+'">駁回</button>' : '')
+      +'</td></tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+
+/* ============ 季度排課 ============ */
+function sessLine(s){
+  return '第 '+s.n+' 堂・'+fmtD(s.date)+' '+s.time+'・'+esc(lecName(s.lecturerId));
+}
+function renderSchedule(){
+  var el=$("view-schedule");
+  if(isLecturer()){ el.innerHTML=lecturerScheduleHtml(); bindScheduleCommon(el); return; }
+  var c=S.course, q=S.quarter, sch=S.schedule;
+  var h='<h2>季度排課・'+esc(c.name)+'</h2>';
+  if(isAdmin()){
+    h+='<div class="card"><h3 style="margin-top:0">季度與課程設定</h3><div class="formgrid">'
+      + fld("季度名稱","q-name",q.name)+ fld("填報截止日","q-deadline",q.deadline,"date")+ fld("季度期間","q-range",q.start+" ～ "+q.end,"text",true)
+      + fld("課程名稱","c-name",c.name)+ fldNum("總堂數","c-sessions",c.sessions)+ fldNum("每堂時長（分鐘）","c-dur",c.durationMin)
+      + fld("期別開始","c-ts",c.termStart,"date")+ fld("期別結束","c-te",c.termEnd,"date")+ fld("補課允許至","c-me",c.makeupEnd,"date")
+      +'</div>'
+      +'<div class="field"><label>可授課講師（授課資格）</label><div class="rowflex">'
+      + S.lecturers.map(function(l){ return '<label style="display:flex;gap:.35rem;align-items:center;font-weight:500;margin:0"><input type="checkbox" data-elig="'+l.id+'" '+(c.eligible.indexOf(l.id)>=0?"checked":"")+'> '+esc(l.name)+'</label>'; }).join("")
+      +'</div></div>'
+      +'<div class="field"><label for="c-primary">主講師</label><select id="c-primary">'+S.lecturers.map(function(l){return '<option value="'+l.id+'" '+(c.primary===l.id?"selected":"")+'>'+esc(l.name)+'</option>';}).join("")+'</select></div>'
+      +'<div class="grid c2"><div><h3>休站日</h3><div id="closedList">'+q.closedDays.map(function(x,i){return '<div class="rowflex" style="margin-bottom:.35rem"><span>'+fmtD(x.date)+'・'+esc(x.label)+'</span><button class="sm plain" data-act="closed-del" data-i="'+i+'">移除</button></div>';}).join("")+'</div>'
+      +'<div class="rowflex"><input type="date" id="closed-date"><input type="text" id="closed-label" placeholder="說明" style="flex:1;min-width:8rem"><button class="sm ghost" data-act="closed-add">新增休站日</button></div></div>'
+      +'<div><h3>固定活動（同時段不可排課）</h3><div>'+q.fixedActivities.map(function(f,i){return '<div class="rowflex" style="margin-bottom:.35rem"><span>每週'+WD[f.weekday]+' '+f.time+'・'+esc(f.name)+'</span><button class="sm plain" data-act="fixed-del" data-i="'+i+'">移除</button></div>';}).join("")+'</div>'
+      +'<div class="rowflex"><select id="fixed-wd">'+[1,2,3,4,5].map(function(w){return '<option value="'+w+'">週'+WD[w]+'</option>';}).join("")+'</select><select id="fixed-time">'+TIMES.map(function(t){return '<option>'+t+'</option>';}).join("")+'</select><input type="text" id="fixed-name" placeholder="活動名稱" style="flex:1;min-width:8rem"><button class="sm ghost" data-act="fixed-add">新增</button></div></div></div>'
+      +'<div class="rowflex" style="margin-top:.8rem"><button data-act="save-settings">儲存設定</button><span class="muted">季度與課程期別分開設定；補課不可超出「補課允許至」。初版單軌：同一時間全據點只開一堂。</span></div></div>';
+  } else {
+    h+='<div class="card"><div class="rowflex"><span>季度：'+esc(q.name)+'</span><span>期別：'+c.termStart+' ～ '+c.termEnd+'（補課至 '+c.makeupEnd+'）</span><span>休站日：'+q.closedDays.map(function(x){return fmtD(x.date);}).join("、")+'</span></div></div>';
+  }
+  var doneN=sch.sessions.filter(function(s){return s.status==="已完成";}).length;
+  var stopN=sch.sessions.filter(function(s){return s.status==="停課";}).length;
+  var pendN=sch.sessions.filter(function(s){return s.status==="待調整";}).length;
+  h+='<div class="card"><div class="rowflex" style="justify-content:space-between"><div class="rowflex"><b>課表狀態：</b>'+statusTag(sch.status)
+    +'<span>已完成 <b>'+doneN+'</b>／原定 '+c.sessions+' 堂</span><span>停課 '+stopN+' 堂</span>'+(pendN?'<span class="tag t-amber">待調整 '+pendN+' 堂</span>':"")
+    +'</div><div class="rowflex">'
+    +(isAdmin()? '<button data-act="generate">產生課表（依目前設定與已生效填報計算）</button>' : '')
+    +(isAdmin() && sch.status==="草稿"? '<button class="ghost" data-act="publish">發布課表</button>' : '')
+    +'</div></div>'
+    +(sch.generatedAt? '<p class="muted" style="margin:.4rem 0 0">最近產生：'+sch.generatedAt+'（示範日期）。排課優先排足堂數，並優先同星期、同時段；主講師優先，不足才列空缺與代課／補課建議。</p>':"")
+    +'</div>';
+  if(sch.gaps && sch.gaps.length){
+    h+='<div class="card"><h3 style="margin-top:0;color:var(--red)">排不出的課（'+sch.gaps.length+' 堂）</h3>';
+    sch.gaps.forEach(function(g){
+      h+='<div style="margin-bottom:.7rem"><b>第 '+g.n+' 堂缺課</b><div class="small">'+esc(g.reason)+'</div>'
+        +(g.suggestions.length? '<ul class="small" style="margin:.3rem 0">'+g.suggestions.map(function(s){return '<li>'+esc(s)+'</li>';}).join("")+'</ul>' : '<div class="small" style="color:var(--red);font-weight:700">目前無可行代課／補課方案，建議調整期別範圍、增開講師時段或增聘講師。</div>')
+        +'</div>';
+    });
+    h+='</div>';
+  }
+  h+=weekGridHtml();
+  h+='<h3>全部堂次（手機列表）</h3><div id="sessList">'+sch.sessions.map(sessCardHtml).join("")+'</div>';
+  if(!sch.sessions.length) h+='<p class="muted">尚無堂次。請先確認講師填報，再按「產生課表」。</p>';
+  var pendLeave=S.leaveRequests.filter(function(r){return r.status==="待確認";});
+  if(pendLeave.length) h+='<div class="card"><h3 style="margin-top:0">待確認請假（發布後）</h3>'+leaveReqList(pendLeave)+'</div>';
+  var allLeave=S.leaveRequests.filter(function(r){return r.status!=="待確認";});
+  if(allLeave.length) h+='<div class="card"><h3 style="margin-top:0">請假處理紀錄</h3>'+leaveReqList(allLeave)+'</div>';
+  el.innerHTML=h;
+  bindScheduleCommon(el);
+}
+function fld(label,id,val,type,ro){ return '<div class="field"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+(type||"text")+'" value="'+esc(val)+'" '+(ro?"readonly":"")+'></div>'; }
+function fldNum(label,id,val){ return '<div class="field"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="number" min="1" value="'+val+'"></div>'; }
+function weekGridHtml(){
+  var sch=S.schedule;
+  var wr=weekRange(S.weekAnchor);
+  var h='<div class="card"><div class="rowflex" style="justify-content:space-between"><h3 style="margin:0">週課表</h3><div class="rowflex"><button class="sm plain" data-act="week-prev">← 上週</button><span><b>'+wr[0]+' ～ '+wr[1]+'</b></span><button class="sm plain" data-act="week-next">下週 →</button></div></div><div class="weekgrid" style="margin-top:.6rem">';
+  for(var i=0;i<5;i++){
+    var date=addDays(wr[0],i), w=wdOf(date);
+    h+='<div class="daycol"><h4>週'+WD[w]+'<br><span class="muted small">'+date+'</span></h4>';
+    if(isClosed(date)) h+='<div class="evt closed">休站日</div>';
+    S.quarter.fixedActivities.filter(function(f){return f.weekday===w;}).forEach(function(f){ h+='<div class="evt fixed">'+f.time+' '+esc(f.name)+'</div>'; });
+    sch.sessions.filter(function(s){return s.date===date;}).forEach(function(s){
+      var cls=s.status==="停課"?"stop":(s.status==="待調整"?"pend":"sess");
+      h+='<div class="evt '+cls+'"><b>'+s.time+'</b> 第 '+s.n+' 堂'+(s.kind!=="正課"?'（'+s.kind+'）':"")+'<br>'+esc(lecName(s.lecturerId))+'<br>'+statusTag(s.status)+(s.locked&&!isLecturer()?' <span class="tag t-gray">已鎖定</span>':"")+'</div>';
+    });
+    h+='</div>';
+  }
+  return h+'</div></div>';
+}
+function sessCardHtml(s){
+  var sch=S.schedule;
+  var canEdit=isAdmin() && sch.status!=="未產生";
+  var h='<div class="sess-card '+(s.status==="停課"?"stop":s.status==="待調整"?"pend":"")+'"><div class="rowflex" style="justify-content:space-between"><b>'+sessLine(s)+'</b><span class="rowflex">'+statusTag(s.status)
+    +(s.kind!=="正課"?'<span class="tag t-blue">'+s.kind+'</span>':"")
+    +(s.locked?'<span class="tag t-gray">已鎖定（後台）</span>':"")
+    +'</span></div>';
+  if(s.prev) h+='<div class="muted small">原發布版本：第 '+s.n+' 堂・'+fmtD(s.prev.date)+' '+s.prev.time+'・'+esc(lecName(s.prev.lecturerId))+'（保留備查）</div>';
+  if(s.status==="停課") h+='<div class="small" style="color:var(--red)"><b>停課原因：</b>'+esc(s.stopReason||"未填寫")+'。停課不計入完成堂數，也不算長輩缺席。</div>';
+  if(canEdit){
+    h+='<div class="rowflex" style="margin-top:.45rem">';
+    if(s.status!=="停課" && s.status!=="已完成") h+='<button class="sm ghost" data-act="sess-edit" data-id="'+s.id+'">手動調整</button>';
+    if(s.status!=="停課") h+='<button class="sm plain" data-act="sess-lock" data-id="'+s.id+'">'+(s.locked?"解除鎖定":"鎖定")+'</button>';
+    if(sch.status==="已發布" && (s.status==="已排")) h+='<button class="sm" data-act="sess-done" data-id="'+s.id+'">標記已完成</button>';
+    if(s.status==="待調整") h+='<button class="sm" data-act="sess-resolve" data-id="'+s.id+'">處理待調整（代課／補課／停課）</button>';
+    h+='</div>';
+  } else if(isStaff() && sch.status==="已發布" && s.status==="已排"){
+    h+='<div class="rowflex" style="margin-top:.45rem"><button class="sm" data-act="sess-done" data-id="'+s.id+'">標記已完成</button></div>';
+  }
+  return h+'</div>';
+}
+function lecturerScheduleHtml(){
+  var sch=S.schedule;
+  var h='<h2>我的課表</h2>';
+  if(sch.status!=="已發布"){ h+='<div class="notice blue">目前尚無已發布課表。管理員發布後，這裡只會顯示你自己的堂次。</div>'; return h; }
+  var mine=sch.sessions.filter(function(s){return s.lecturerId===S.asLecturer;});
+  h+='<div class="notice blue">以下為已發布版本，共 '+mine.length+' 堂。草稿與後台標記不會顯示在講師畫面。</div>';
+  if(!mine.length) h+='<p class="muted">本季已發布課表中沒有你的堂次。</p>';
+  mine.forEach(function(s){
+    h+='<div class="sess-card '+(s.status==="停課"?"stop":"")+'"><div class="rowflex" style="justify-content:space-between"><b>'+sessLine(s)+'</b>'+statusTag(s.status==="已排"?"已發布":s.status)+'</div>'
+      +(s.status==="停課"?'<div class="small" style="color:var(--red)">停課原因：'+esc(s.stopReason||"")+'</div>':"")
+      +(s.status==="已排"?'<div class="rowflex" style="margin-top:.4rem"><button class="sm warn" data-act="sess-leave" data-id="'+s.id+'">這堂請假</button></div>':"")
+      +'</div>';
+  });
+  var myReq=S.leaveRequests.filter(function(r){return r.lecturerId===S.asLecturer;});
+  if(myReq.length){ h+='<h3>我的請假申請</h3>'+leaveReqList(myReq); }
+  return h;
+}
+/* ============ 講師填報 ============ */
+function weeklySummary(av){
+  if(!av.weekly.length && !av.extra.length) return "（無固定時段）";
+  var parts=av.weekly.map(function(k){var p=k.split("-");return "週"+WD[+p[0]]+" "+p[1];});
+  var ex=av.extra.map(function(x){return fmtD(x.date)+" "+x.time+"（加開）";});
+  var lv=av.leaves.map(function(x){return fmtD(x.date)+" 請假";});
+  return parts.concat(ex,lv).join("、")||"（無）";
+}
+function renderAvail(){
+  var el=$("view-avail");
+  var h='<h2>講師填報・'+esc(S.quarter.name)+'</h2>';
+  h+='<div class="notice '+(DEMO_TODAY>S.quarter.deadline?"amber":"blue")+'">填報截止：'+fmtD(S.quarter.deadline)+'。'
+    +(DEMO_TODAY>S.quarter.deadline? '目前已超過截止日（示範今日 '+DEMO_TODAY+'），新送出的變更會先列為「待審變更」，管理員核准前，排課仍使用原本「已生效時段」。已發布課堂的臨時請假請走「季度排課」裡的請假流程，不用等填報更新。':'截止前送出即生效。')+'</div>';
+  if(isLecturer() || isAdmin()){
+    var targetId = isLecturer()? S.asLecturer : (el._editId || "lec-lin");
+    var l=lec(targetId);
+    var src = l.pending || l.eff;
+    h+='<div class="card"><h3 style="margin-top:0">'+(isLecturer()?"我的時段填報":"編輯講師填報（管理員代填）")+'</h3>';
+    if(isAdmin()){
+      h+='<div class="field"><label for="av-who">選擇講師</label><select id="av-who">'+S.lecturers.map(function(x){return '<option value="'+x.id+'" '+(x.id===targetId?"selected":"")+'>'+esc(x.name)+'</option>';}).join("")+'</select></div>';
+    }
+    if(l.pending) h+='<div class="notice amber">此講師有一筆待審變更（送出於 '+esc(l.pending.submittedAt||"")+'），下方顯示的是待審內容；已生效時段仍是：'+esc(weeklySummary(l.eff))+'</div>';
+    h+='<div class="field"><label style="display:flex;gap:.4rem;align-items:center;font-weight:700"><input type="checkbox" id="av-unavail" '+(((l.pending&&l.pending.unavailable)||(!l.pending&&l.unavailable))?"checked":"")+'> 本季無法授課</label></div>';
+    h+='<div class="field"><label>每週固定有空（點選時段）</label><div class="slotgrid" id="av-weekly">'
+      + [1,2,3,4,5].map(function(w){ return TIMES.map(function(t){ var k=w+"-"+t; return '<label><input type="checkbox" value="'+k+'" '+(src.weekly.indexOf(k)>=0?"checked":"")+'> 週'+WD[w]+' '+t+'</label>'; }).join(""); }).join("")
+      +'</div></div>';
+    h+='<div class="grid c2"><div><h3>單日加開</h3><div id="av-extra">'+src.extra.map(function(x,i){return '<div class="rowflex" style="margin-bottom:.35rem"><span>'+fmtD(x.date)+' '+x.time+'</span><button class="sm plain" data-act="av-extra-del" data-i="'+i+'">移除</button></div>';}).join("")+'</div>'
+      +'<div class="rowflex"><input type="date" id="av-extra-date"><select id="av-extra-time">'+TIMES.map(function(t){return '<option>'+t+'</option>';}).join("")+'</select><button class="sm ghost" data-act="av-extra-add">加入</button></div></div>'
+      +'<div><h3>單日請假</h3><div id="av-leaves">'+src.leaves.map(function(x,i){return '<div class="rowflex" style="margin-bottom:.35rem"><span>'+fmtD(x.date)+(x.note?'・'+esc(x.note):"")+'</span><button class="sm plain" data-act="av-leave-del" data-i="'+i+'">移除</button></div>';}).join("")+'</div>'
+      +'<div class="rowflex"><input type="date" id="av-leave-date"><input type="text" id="av-leave-note" placeholder="原因（可空）" style="flex:1;min-width:7rem"><button class="sm ghost" data-act="av-leave-add">加入</button></div></div></div>'
+      +'<div class="field" style="margin-top:.7rem"><label for="av-note">備註</label><input id="av-note" type="text" value="'+esc(l.pending?l.pending.note||"":"")+'" placeholder="例：截止後補填"></div>'
+      +'<div class="rowflex"><button data-act="av-submit" data-id="'+l.id+'">送出填報</button>'
+      +(l.pending && isAdmin()? '<button class="ghost" data-act="av-approve" data-id="'+l.id+'">核准待審變更</button><button class="plain" data-act="av-reject" data-id="'+l.id+'">駁回</button>':"")
+      +'<span class="muted">目前狀態：'+statusTag(l.unavailable?"本季無法授課":l.submitStatus)+'</span></div></div>';
+    el._draft = JSON.parse(JSON.stringify(src));
+  }
+  if(!isLecturer()){
+    h+='<div class="card"><h3 style="margin-top:0">全體講師填報狀態</h3><div class="tblwrap"><table><thead><tr><th>講師</th><th>身分</th><th>填報狀態</th><th>已生效時段</th><th>待審變更</th><th></th></tr></thead><tbody>';
+    S.lecturers.forEach(function(l){
+      h+='<tr><td>'+esc(l.name)+'</td><td>'+esc(l.kind)+'</td><td>'+statusTag(l.unavailable?"本季無法授課":l.submitStatus)+'</td><td class="small">'+esc(l.unavailable?"本季無法授課":weeklySummary(l.eff))+'</td>'
+        +'<td class="small">'+(l.pending? esc(l.pending.note||"有變更")+'<br><span class="muted">'+esc(weeklySummary(l.pending))+'</span>' : "—")+'</td>'
+        +'<td class="rowflex">'+(l.pending&&isAdmin()?'<button class="sm" data-act="av-approve" data-id="'+l.id+'">核准</button><button class="sm plain" data-act="av-reject" data-id="'+l.id+'">駁回</button>':"")+'</td></tr>';
+    });
+    h+='</tbody></table></div><p class="muted">「未填報」與「本季無法授課」分開顯示：前者是尚未送出，後者是講師明確表示本季不能授課。</p></div>';
+  }
+  el.innerHTML=h;
+}
+
+/* ============ 個案與量表 ============ */
+function diffHtml(c, scaleName){
+  var recs=c.assessments.filter(function(a){return a.scale===scaleName && a.st==="已施測";}).sort(function(a,b){return a.date<b.date?-1:1;});
+  if(recs.length<2) return "";
+  var prev=recs[recs.length-2], cur=recs[recs.length-1];
+  if(prev.version!==cur.version) return '<div class="diffbox">最近兩次版本不同（'+esc(prev.version)+' → '+esc(cur.version)+'），<b>不計算分數差</b>。</div>';
+  var d=cur.score-prev.score;
+  return '<div class="diffbox">同版本比較：'+prev.score+' → '+cur.score+'（差 '+(d>0?"+"+d:d)+' 分）。僅呈現分數差，不自動判定進步或退步。</div>';
+}
+function assessTable(c, cat){
+  var list=c.assessments.filter(function(a){return a.cat===cat;}).sort(function(a,b){return a.date<b.date?-1:1;});
+  if(!list.length) return '<p class="muted">尚無紀錄。</p>';
+  var h='<div class="tblwrap"><table><thead><tr><th>日期</th><th>量表</th><th>版本</th><th>施測人</th><th>狀態</th><th>結果</th><th>備註</th><th></th></tr></thead><tbody>';
+  list.forEach(function(a){
+    h+='<tr><td>'+fmtD(a.date)+'</td><td>'+esc(a.scale)+'</td><td>'+esc(a.version)+'</td><td>'+esc(a.assessor)+'</td><td>'+statusTag(a.st)+'</td>'
+      +'<td>'+(a.st==="已施測"? '<b>'+a.score+' 分</b>' : '<span class="muted">—</span>')+'</td><td class="small">'+esc(a.note||"")+'</td>'
+      +'<td><button class="sm plain" data-act="assess-del" data-cid="'+c.id+'" data-id="'+a.id+'">刪除</button></td></tr>';
+  });
+  h+='</tbody></table></div>';
+  var scalesInCat=[]; list.forEach(function(a){ if(scalesInCat.indexOf(a.scale)<0) scalesInCat.push(a.scale); });
+  scalesInCat.forEach(function(sn){ h+=diffHtml(c,sn); });
+  return h;
+}
+function renderCases(){
+  var el=$("view-cases");
+  if(!canSeeCases()){ el.innerHTML='<div class="notice red">講師角色不提供個案頁面、個案搜尋與匯出功能。</div>'; return; }
+  var q=(S.caseQuery||"").trim();
+  var list=S.cases.filter(function(c){ return !q || c.name.indexOf(q)>=0 || c.code.indexOf(q)>=0; });
+  var h='<h2>個案與量表</h2>';
+  h+='<div class="searchbar"><input type="search" id="case-q" placeholder="搜尋姓名或編號…" value="'+esc(S.caseQuery||"")+'" aria-label="搜尋個案"><button class="ghost" data-act="case-new">＋ 新增個案（收案）</button></div>';
+  h+='<div class="grid c3">'
+    + list.map(function(c){ var nr=nextReview(c); return '<div class="card" style="margin:0"><b style="font-size:1.05rem">'+esc(c.name)+'</b> <span class="muted">'+esc(c.code)+'</span><div class="rowflex" style="margin:.3rem 0">'+statusTag(c.status)+'<span class="small">收案 '+c.intake+'</span></div>'
+      +(nr? '<div class="small">下次複評：<b>'+fmtD(nr.next)+'</b><br><span class="muted">示範規則：最近一次 MMSE 施測日＋6 個月（正式起算規則未定案）</span></div>' : '<div class="small muted">尚無 MMSE 基線，下次複評未定</div>')
+      +'<div style="margin-top:.5rem"><button class="sm" data-act="case-open" data-id="'+c.id+'">開啟個案頁</button></div></div>'; }).join("")
+    +'</div>';
+  if(!list.length) h+='<p class="muted">找不到符合的個案。</p>';
+  var c=S.cases.find(function(x){return x.id===S.caseSel;});
+  if(c){
+    var nr=nextReview(c);
+    h+='<div class="card" style="margin-top:1rem"><div class="rowflex" style="justify-content:space-between"><h3 style="margin:0">'+esc(c.name)+'・個案頁</h3><span class="rowflex"><button class="sm ghost" data-act="case-edit" data-id="'+c.id+'">編輯基本資料</button>'
+      +(c.status==="在案"? '<button class="sm warn" data-act="case-close" data-id="'+c.id+'">辦理結案</button>' : '<button class="sm ghost" data-act="case-reopen" data-id="'+c.id+'">重新收案</button>')
+      +'</span></div>'
+      +'<dl class="kv" style="margin-top:.6rem"><dt>編號</dt><dd>'+esc(c.code)+'</dd><dt>狀態</dt><dd>'+statusTag(c.status)+'（收案 '+c.intake+(c.closeDate?'；結案 '+c.closeDate:"")+'）</dd><dt>備註</dt><dd>'+esc(c.note||"")+'</dd>'
+      +'<dt>下次複評</dt><dd>'+(nr? fmtD(nr.next)+' <span class="tag t-amber">示範規則</span><div class="muted small">基線 '+fmtD(nr.base)+'；最近施測 '+fmtD(nr.latest)+'。示範以「最近施測日＋6 個月」推算，正式規則（基線日或收案日起算）尚未定案。</div>' : '尚無 MMSE 已施測紀錄')+'</dd></dl>'
+      +'<h3>出席紀錄</h3><div class="tblwrap"><table><thead><tr><th>日期</th><th>狀態</th></tr></thead><tbody>'
+      + c.attendance.map(function(a){return '<tr><td>'+fmtD(a.date)+'</td><td>'+esc(a.st)+'</td></tr>';}).join("")
+      +'</tbody></table></div><p class="muted small">課程停課當日標記為「停課（不計缺席）」，不列入長輩缺席。</p>'
+      +'<div class="rowflex"><input type="date" id="att-date"><select id="att-st"><option>出席</option><option>缺席（請假）</option><option>缺席（未到）</option><option>停課（不計缺席）</option></select><button class="sm ghost" data-act="att-add" data-id="'+c.id+'">新增出席紀錄</button></div>'
+      +'<h3>定期評估</h3>'+assessTable(c,"定期評估")
+      +'<h3>課程前後測</h3>'+assessTable(c,"課程前後測")
+      + assessFormHtml(c)
+      +'<h3>DICE 追蹤（不計分）</h3>'
+      + (c.dice.length? c.dice.map(function(d){ return '<div class="sess-card"><b>'+fmtD(d.date)+'</b><dl class="kv" style="margin-top:.3rem"><dt>行為（Describe）</dt><dd>'+esc(d.behavior)+'</dd><dt>情境與可能原因（Investigate）</dt><dd>'+esc(d.cause)+'</dd><dt>介入（Create）</dt><dd>'+esc(d.intervention)+'</dd><dt>追蹤（Evaluate）</dt><dd>'+esc(d.follow)+'</dd></dl></div>'; }).join("") : '<p class="muted">尚無 DICE 紀錄。</p>')
+      + diceFormHtml(c)
+      +'</div>';
+  }
+  h+='<div class="card"><h3 style="margin-top:0">量表設定</h3><div class="tblwrap"><table><thead><tr><th>量表名稱</th><th>目前版本</th><th>滿分</th></tr></thead><tbody>'
+    + S.scales.map(function(s){return '<tr><td>'+esc(s.name)+'</td><td>'+esc(s.version)+'</td><td>'+s.max+'</td></tr>';}).join("")
+    +'</tbody></table></div><div class="rowflex"><input id="scale-name" placeholder="量表名稱" style="flex:1;min-width:9rem"><input id="scale-ver" placeholder="版本，如 第 3 版" style="min-width:8rem"><input id="scale-max" type="number" placeholder="滿分" style="width:6.5rem"><button class="sm ghost" data-act="scale-add">新增量表設定</button></div>'
+    +'<p class="muted small">每筆施測紀錄會保留「當時的版本」，之後修改量表版本不會回寫舊紀錄。本頁不重製任何量表題目。</p></div>';
+  el.innerHTML=h;
+  var qi=$("case-q"); if(qi){ qi.addEventListener("input",function(){ S.caseQuery=qi.value; save(); var pos=qi.selectionStart; renderCases(); var nq=$("case-q"); nq.focus(); nq.setSelectionRange(pos,pos); }); }
+}
+function assessFormHtml(c){
+  return '<div style="border:1px dashed var(--line);border-radius:10px;padding:.7rem .8rem;margin-top:.8rem"><b>新增評估紀錄</b><div class="formgrid" style="margin-top:.5rem">'
+    +'<div class="field"><label>類別</label><select id="as-cat"><option>定期評估</option><option>課程前後測</option></select></div>'
+    +'<div class="field"><label>量表</label><select id="as-scale">'+S.scales.map(function(s){return '<option value="'+esc(s.name)+'" data-ver="'+esc(s.version)+'">'+esc(s.name)+'（'+esc(s.version)+'）</option>';}).join("")+'</select></div>'
+    +'<div class="field"><label>施測日期</label><input type="date" id="as-date" value="'+DEMO_TODAY+'"></div>'
+    +'<div class="field"><label>施測人</label><input id="as-assessor" value="'+esc(S.staff[0])+'"></div>'
+    +'<div class="field"><label>狀態</label><select id="as-st"><option>已施測</option><option>未施測</option><option>不適用</option></select></div>'
+    +'<div class="field"><label>分數（已施測才填，0 分請直接填 0）</label><input type="number" id="as-score" min="0" placeholder="例：0"></div>'
+    +'<div class="field wide"><label>備註</label><input id="as-note" placeholder="例：基線施測"></div></div>'
+    +'<button class="sm" data-act="assess-add" data-id="'+c.id+'">新增紀錄</button> <span class="muted small">「未施測」「不適用」與「0 分」是三種不同狀態，系統分開保存與顯示。</span></div>';
+}
+function diceFormHtml(c){
+  return '<div style="border:1px dashed var(--line);border-radius:10px;padding:.7rem .8rem"><b>新增 DICE 紀錄</b><div class="formgrid" style="margin-top:.5rem">'
+    +'<div class="field"><label>日期</label><input type="date" id="dice-date" value="'+DEMO_TODAY+'"></div>'
+    +'<div class="field wide"><label>行為描述</label><input id="dice-b"></div>'
+    +'<div class="field wide"><label>情境與可能原因</label><input id="dice-c"></div>'
+    +'<div class="field wide"><label>介入方式</label><input id="dice-i"></div>'
+    +'<div class="field wide"><label>追蹤結果</label><input id="dice-f"></div></div>'
+    +'<button class="sm" data-act="dice-add" data-id="'+c.id+'">新增 DICE</button></div>';
+}
+/* ============ 對話框：手動調整 / 待調整處理 / 個案表單 ============ */
+function editSessionDlg(s){
+  var opts=S.lecturers.map(function(l){return '<option value="'+l.id+'" '+(s.lecturerId===l.id?"selected":"")+'>'+esc(l.name)+'</option>';}).join("");
+  openDlg('<h3 style="margin-top:0">手動調整・第 '+s.n+' 堂</h3>'
+    +'<div class="field"><label>日期</label><input type="date" id="ed-date" value="'+s.date+'"></div>'
+    +'<div class="field"><label>時間</label><select id="ed-time">'+TIMES.map(function(t){return '<option '+(s.time===t?"selected":"")+'>'+t+'</option>';}).join("")+'</select></div>'
+    +'<div class="field"><label>講師</label><select id="ed-lec">'+opts+'</select></div>'
+    +'<p class="muted small">儲存時會重新檢查休站日、固定活動、講師可用時段、授課資格、期別範圍與單軌衝突；有衝突會擋下並說明原因。</p>'
+    +'<div class="rowflex"><button data-act="sess-edit-save" data-id="'+s.id+'">儲存調整</button><button class="plain" data-act="dlg-close">取消</button></div>');
+}
+function resolveDlg(s){
+  var subs=findSubstitute(s), mks=findMakeup(s);
+  var h='<h3 style="margin-top:0">處理待調整・第 '+s.n+' 堂</h3><p class="small">原發布版本：'+fmtD(s.prev?s.prev.date:s.date)+' '+(s.prev?s.prev.time:s.time)+'・'+esc(lecName(s.prev?s.prev.lecturerId:s.lecturerId))+'。其餘堂次不受影響。</p>';
+  h+='<h3>代課方案</h3>'+(subs.length? subs.map(function(o,i){return '<div class="rowflex" style="margin-bottom:.4rem"><span>由 '+esc(lecName(o.lecturerId))+' 於原時段 '+fmtD(o.date)+' '+o.time+' 代課</span><button class="sm" data-act="resolve-sub" data-id="'+s.id+'" data-i="'+i+'">套用代課</button></div>';}).join("") : '<p class="small" style="color:var(--red);font-weight:700">無可行代課：其他合格講師在原時段皆不可用。</p>');
+  h+='<h3>補課方案（不超出期別補課允許日 '+S.course.makeupEnd+'）</h3>'+(mks.length? mks.map(function(o,i){return '<div class="rowflex" style="margin-bottom:.4rem"><span>原講師改至 '+fmtD(o.date)+' '+o.time+' 補課</span><button class="sm" data-act="resolve-makeup" data-id="'+s.id+'" data-i="'+i+'">套用補課</button></div>';}).join("") : '<p class="small" style="color:var(--red);font-weight:700">無可行補課：補課允許範圍內原講師無可用時段。</p>');
+  h+='<h3>停課</h3>'+((!subs.length&&!mks.length)?'<p class="small">代課與補課皆無可行方案，可正式標記停課。</p>':'<p class="small">若決定不採代課／補課，也可直接標記停課。</p>')
+    +'<div class="field"><label>停課原因（必填，會保留並顯示）</label><input id="stop-reason" placeholder="例：講師請假且無代課／補課人力"></div>'
+    +'<div class="field"><label>指派通知負責人（據點人員，負責以官方 LINE 通知家屬）</label><select id="stop-assignee">'+S.staff.map(function(x){return '<option>'+esc(x)+'</option>';}).join("")+'</select></div>'
+    +'<div class="rowflex"><button class="danger" data-act="resolve-stop" data-id="'+s.id+'">正式標記停課</button><button class="plain" data-act="dlg-close">關閉</button></div>';
+  openDlg(h);
+}
+function caseFormDlg(c){
+  var isNew=!c; c=c||{name:"",code:"",intake:DEMO_TODAY,note:""};
+  openDlg('<h3 style="margin-top:0">'+(isNew?"新增個案（收案）":"編輯個案基本資料")+'</h3>'
+    +'<div class="field"><label>姓名（請用化名／虛構）</label><input id="cf-name" value="'+esc(c.name)+'"></div>'
+    +'<div class="field"><label>編號</label><input id="cf-code" value="'+esc(c.code)+'"></div>'
+    +'<div class="field"><label>收案日期</label><input type="date" id="cf-intake" value="'+esc(c.intake)+'"></div>'
+    +'<div class="field"><label>備註</label><input id="cf-note" value="'+esc(c.note||"")+'"></div>'
+    +'<div class="rowflex"><button data-act="case-save" data-id="'+(isNew?"":c.id)+'">儲存</button><button class="plain" data-act="dlg-close">取消</button></div>');
+}
+
+/* ============ 渲染調度 ============ */
+function render(){
+  $("roleSel").value=S.role;
+  $("lecturerWho").style.display = isLecturer()? "" : "none";
+  var as=$("asLecturer");
+  as.innerHTML=S.lecturers.map(function(l){return '<option value="'+l.id+'">'+esc(l.name)+'</option>';}).join("");
+  as.value=S.asLecturer;
+  var tabC=$("tabCases");
+  if(canSeeCases()){ if(!tabC){ var nb=document.createElement("button"); nb.id="tabCases"; nb.setAttribute("role","tab"); nb.dataset.view="cases"; nb.textContent="個案與量表"; nb.addEventListener("click",function(){ S.view="cases"; save(); render(); window.scrollTo(0,0); }); document.querySelector(".tabs-in").appendChild(nb); } }
+  else if(tabC){ tabC.parentNode.removeChild(tabC); }
+  if(!canSeeCases() && S.view==="cases") S.view="home";
+  document.querySelectorAll(".tabs [data-view]").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.view===S.view? "true":"false"); });
+  ["home","schedule","avail","cases"].forEach(function(v){ $("view-"+v).classList.toggle("on", v===S.view); });
+  renderHome(); renderSchedule(); renderAvail(); renderCases();
+}
+function bindScheduleCommon(){ /* 事件以全域委派處理 */ }
+
+/* ============ 全域事件 ============ */
+document.querySelectorAll(".tabs [data-view]").forEach(function(b){
+  b.addEventListener("click",function(){ S.view=b.dataset.view; save(); render(); window.scrollTo(0,0); });
+});
+$("roleSel").addEventListener("change",function(){ S.role=this.value; save(); render(); toast("已切換為「"+this.options[this.selectedIndex].text+"」示範視角"); });
+$("asLecturer").addEventListener("change",function(){ S.asLecturer=this.value; save(); render(); });
+$("resetBtn").addEventListener("click",function(){
+  openDlg('<h3 style="margin-top:0">重設示範資料？</h3><p>將清除目前瀏覽器暫存的所有變更，回到最初預載的虛構資料。</p><div class="rowflex"><button class="danger" data-act="reset-confirm">確認重設</button><button class="plain" data-act="dlg-close">取消</button></div>');
+});
+$("dlg").addEventListener("click",function(e){ if(e.target===this) closeDlg(); });
+
+document.addEventListener("change",function(e){
+  if(e.target.id==="av-who"){ var v=$("view-avail"); v._editId=e.target.value; render(); }
+});
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]"); if(!b) return;
+  var act=b.dataset.act, id=b.dataset.id;
+  function sess(){ return S.schedule.sessions.find(function(x){return x.id===id;}); }
+  if(act==="dlg-close") closeDlg();
+  else if(act==="reset-confirm"){ S=seed(); save(); closeDlg(); render(); toast("已重設為預設示範資料"); }
+  else if(act==="save-settings"){
+    S.quarter.name=$("q-name").value||S.quarter.name; S.quarter.deadline=$("q-deadline").value||S.quarter.deadline;
+    S.course.name=$("c-name").value||S.course.name; S.course.sessions=Math.max(1,+$("c-sessions").value||12);
+    S.course.durationMin=Math.max(15,+$("c-dur").value||60);
+    S.course.termStart=$("c-ts").value; S.course.termEnd=$("c-te").value; S.course.makeupEnd=$("c-me").value;
+    S.course.primary=$("c-primary").value;
+    S.course.eligible=Array.prototype.map.call(document.querySelectorAll("[data-elig]:checked"),function(x){return x.dataset.elig;});
+    if(S.course.eligible.indexOf(S.course.primary)<0) S.course.eligible.push(S.course.primary);
+    save(); render(); toast("設定已儲存，重新「產生課表」後生效");
+  }
+  else if(act==="closed-add"){ var d=$("closed-date").value; if(!d){toast("請先選日期");return;} S.quarter.closedDays.push({date:d,label:$("closed-label").value||"休站日"}); save(); render(); toast("已新增休站日"); }
+  else if(act==="closed-del"){ S.quarter.closedDays.splice(+b.dataset.i,1); save(); render(); }
+  else if(act==="fixed-add"){ var nm=$("fixed-name").value; if(!nm){toast("請填活動名稱");return;} S.quarter.fixedActivities.push({weekday:+$("fixed-wd").value,time:$("fixed-time").value,name:nm}); save(); render(); }
+  else if(act==="fixed-del"){ S.quarter.fixedActivities.splice(+b.dataset.i,1); save(); render(); }
+  else if(act==="generate"){ var r=generateSchedule(); render(); toast(r.filled>=r.total? "課表草稿已產生：排滿 "+r.filled+"／"+r.total+" 堂" : "課表草稿已產生：排到 "+r.filled+"／"+r.total+" 堂，空缺與原因已列出"); }
+  else if(act==="publish"){
+    S.schedule.status="已發布"; S.schedule.sessions.forEach(function(s){ if(s.status!=="停課") s.locked=true; });
+    save(); render(); toast("課表已發布並鎖定（鎖定標記僅後台可見）");
+  }
+  else if(act==="week-prev"){ S.weekAnchor=addDays(S.weekAnchor,-7); save(); renderSchedule(); }
+  else if(act==="week-next"){ S.weekAnchor=addDays(S.weekAnchor,7); save(); renderSchedule(); }
+  else if(act==="sess-lock"){ var s=sess(); s.locked=!s.locked; save(); render(); }
+  else if(act==="sess-done"){ var s2=sess(); s2.status="已完成"; save(); render(); toast("第 "+s2.n+" 堂已標記為已完成，計入完成數"); }
+  else if(act==="sess-edit"){ editSessionDlg(sess()); }
+  else if(act==="sess-edit-save"){
+    var s3=sess(); var nd=$("ed-date").value, nt=$("ed-time").value, nl=$("ed-lec").value;
+    var block=slotBlock(nd,nt,nl,s3.id);
+    if(block){ toast("調整失敗："+block); return; }
+    s3.date=nd; s3.time=nt; s3.lecturerId=nl; s3.kind = nd>S.course.termEnd? "補課":"正課";
+    S.schedule.sessions.sort(function(a,b2){return (a.date+a.time)<(b2.date+b2.time)?-1:1;});
+    S.schedule.sessions.forEach(function(x,i){ x.n=i+1; });
+    save(); closeDlg(); render(); toast("已調整第 "+s3.n+" 堂，無衝突");
+  }
+  else if(act==="sess-leave"){
+    var s4=sess();
+    var reason=prompt2("請輸入請假原因（示範）", function(val){
+      if(val===null) return;
+      S.leaveRequests.push({id:uid(), sessionId:s4.id, lecturerId:S.asLecturer, reason:val||"未填寫", status:"待確認"});
+      save(); render(); toast("請假申請已送出，待管理員確認；確認前課表不變");
+    });
+  }
+  else if(act==="leave-ok"){
+    var r=S.leaveRequests.find(function(x){return x.id===id;}); r.status="已確認";
+    var s5=S.schedule.sessions.find(function(x){return x.id===r.sessionId;});
+    if(s5 && s5.status!=="停課"){ s5.prev={date:s5.date,time:s5.time,lecturerId:s5.lecturerId}; s5.status="待調整"; }
+    save(); render(); toast("已確認請假：僅第 "+(s5?s5.n:"")+" 堂改為待調整，其餘堂次不變");
+  }
+  else if(act==="leave-no"){ var r2=S.leaveRequests.find(function(x){return x.id===id;}); r2.status="已駁回"; save(); render(); toast("已駁回請假，課表維持原發布版本"); }
+  else if(act==="sess-resolve"){ resolveDlg(sess()); }
+  else if(act==="resolve-sub"){
+    var s6=sess(); var subs=findSubstitute(s6); var o=subs[+b.dataset.i]; if(!o){toast("代課方案已失效，請重新開啟");return;}
+    s6.prev=s6.prev||{date:s6.date,time:s6.time,lecturerId:s6.lecturerId};
+    s6.lecturerId=o.lecturerId; s6.status="已排"; s6.kind="代課"; save(); closeDlg(); render(); toast("第 "+s6.n+" 堂已改由 "+lecName(o.lecturerId)+" 代課並發布");
+  }
+  else if(act==="resolve-makeup"){
+    var s7=sess(); var mks=findMakeup(s7); var o2=mks[+b.dataset.i]; if(!o2){toast("補課方案已失效，請重新開啟");return;}
+    s7.prev=s7.prev||{date:s7.date,time:s7.time,lecturerId:s7.lecturerId};
+    s7.date=o2.date; s7.time=o2.time; s7.status="已排"; s7.kind="補課"; save(); closeDlg(); render(); toast("第 "+s7.n+" 堂已改為補課："+fmtD(o2.date)+" "+o2.time);
+  }
+  else if(act==="resolve-stop"){
+    var s8=sess(); var reason=$("stop-reason").value.trim(); if(!reason){ toast("請先填寫停課原因"); return; }
+    var assignee=$("stop-assignee").value;
+    s8.prev=s8.prev||{date:s8.date,time:s8.time,lecturerId:s8.lecturerId};
+    s8.status="停課"; s8.stopReason=reason;
+    S.todos.push({id:uid(), sessionLabel:"第 "+s8.n+" 堂・"+fmtD(s8.prev.date)+" "+s8.prev.time+"・"+S.course.name, reason:reason, assignee:assignee, done:false});
+    save(); closeDlg(); render(); toast("第 "+s8.n+" 堂已正式標記停課，並建立通知待辦給 "+assignee);
+  }
+  else if(act==="todo-done"){ var t=S.todos.find(function(x){return x.id===id;}); t.done=true; save(); render(); toast("待辦已標記完成"); }
+  /* 講師填報 */
+  else if(act==="av-extra-add" || act==="av-leave-add" || act==="av-extra-del" || act==="av-leave-del"){
+    var view=$("view-avail"); var draft=view._draft||{weekly:[],extra:[],leaves:[]};
+    // 先同步目前勾選的每週時段
+    draft.weekly=Array.prototype.map.call(document.querySelectorAll("#av-weekly input:checked"),function(x){return x.value;});
+    if(act==="av-extra-add"){ var d2=$("av-extra-date").value; if(!d2){toast("請先選日期");return;} draft.extra.push({date:d2,time:$("av-extra-time").value}); }
+    if(act==="av-leave-add"){ var d3=$("av-leave-date").value; if(!d3){toast("請先選日期");return;} draft.leaves.push({date:d3,note:$("av-leave-note").value||""}); }
+    if(act==="av-extra-del") draft.extra.splice(+b.dataset.i,1);
+    if(act==="av-leave-del") draft.leaves.splice(+b.dataset.i,1);
+    // 暫存到對應講師的草稿（以 pending 形式保存或直接寫回編輯緩衝）
+    view._draft=draft;
+    var who = isLecturer()? S.asLecturer : ($("av-who")? $("av-who").value : "lec-lin");
+    var l=lec(who); var keepPending=l.pending;
+    l._buf=draft; save();
+    // 重新渲染但保留緩衝
+    var pend=l.pending; l.pending=null; var effBak=JSON.stringify(l.eff); l.eff=draft;
+    renderAvail(); l.eff=JSON.parse(effBak); l.pending=pend; view._draft=draft;
+    var v2=$("view-avail"); v2._draft=draft;
+  }
+  else if(act==="av-submit"){
+    var l2=lec(id); var view2=$("view-avail");
+    var weekly=Array.prototype.map.call(document.querySelectorAll("#av-weekly input:checked"),function(x){return x.value;});
+    var base=(l2._buf)||(l2.pending||l2.eff);
+    var data={ weekly:weekly, extra:base.extra||[], leaves:base.leaves||[], note:($("av-note")?$("av-note").value:"") };
+    var unavail = $("av-unavail")? $("av-unavail").checked : false;
+    delete l2._buf;
+    if(DEMO_TODAY>S.quarter.deadline){
+      l2.pending={weekly:data.weekly,extra:data.extra,leaves:data.leaves,note:data.note||"截止後送出",submittedAt:DEMO_TODAY,unavailable:unavail};
+      l2.submitStatus="已填報"; save(); render(); toast("已送出，列為待審變更；核准前排課仍用已生效時段");
+    } else {
+      l2.eff={weekly:data.weekly,extra:data.extra,leaves:data.leaves}; l2.pending=null; l2.submitStatus="已填報"; l2.unavailable=unavail;
+      save(); render(); toast("填報已生效");
+    }
+  }
+  else if(act==="av-approve"){ var l3=lec(id); if(l3.pending){ l3.eff={weekly:l3.pending.weekly,extra:l3.pending.extra,leaves:l3.pending.leaves}; if(l3.pending.unavailable!==undefined) l3.unavailable=l3.pending.unavailable; l3.pending=null; l3.submitStatus="已填報"; } save(); render(); toast("已核准，新的時段即刻生效"); }
+  else if(act==="av-reject"){ var l4=lec(id); l4.pending=null; save(); render(); toast("已駁回待審變更，維持原已生效時段"); }
+  /* 個案 */
+  else if(act==="case-new") caseFormDlg(null);
+  else if(act==="case-open"){ S.caseSel=id; save(); render(); document.getElementById("view-cases").scrollIntoView(); }
+  else if(act==="case-edit"){ caseFormDlg(S.cases.find(function(x){return x.id===id;})); }
+  else if(act==="case-save"){
+    var nm=$("cf-name").value.trim(); if(!nm){toast("請填姓名");return;}
+    if(!id){ var nc={id:uid(),name:nm,code:$("cf-code").value||("A"+pad(S.cases.length+1)),status:"在案",intake:$("cf-intake").value||DEMO_TODAY,closeDate:"",note:$("cf-note").value,attendance:[],assessments:[],dice:[]}; S.cases.push(nc); S.caseSel=nc.id; toast("已完成收案："+nm); }
+    else { var oc=S.cases.find(function(x){return x.id===id;}); oc.name=nm; oc.code=$("cf-code").value; oc.intake=$("cf-intake").value; oc.note=$("cf-note").value; toast("已儲存"); }
+    save(); closeDlg(); render();
+  }
+  else if(act==="case-close"){ var cc=S.cases.find(function(x){return x.id===id;}); cc.status="已結案"; cc.closeDate=DEMO_TODAY; save(); render(); toast("已結案（結案日以示範今日記錄）"); }
+  else if(act==="case-reopen"){ var cc2=S.cases.find(function(x){return x.id===id;}); cc2.status="在案"; cc2.closeDate=""; save(); render(); }
+  else if(act==="att-add"){ var ca=S.cases.find(function(x){return x.id===id;}); var ad=$("att-date").value; if(!ad){toast("請選日期");return;} ca.attendance.push({date:ad,st:$("att-st").value}); ca.attendance.sort(function(a,b2){return a.date<b2.date?-1:1;}); save(); render(); toast("出席紀錄已新增"); }
+  else if(act==="assess-add"){
+    var cs=S.cases.find(function(x){return x.id===id;});
+    var st=$("as-st").value; var scoreRaw=$("as-score").value;
+    var score=null;
+    if(st==="已施測"){ if(scoreRaw==="" ){ toast("已施測必須填分數（0 分請填 0）"); return; } score=+scoreRaw; }
+    var sel=$("as-scale"); var ver=sel.options[sel.selectedIndex].dataset.ver;
+    cs.assessments.push({id:uid(),cat:$("as-cat").value,scale:sel.value,version:ver,date:$("as-date").value||DEMO_TODAY,assessor:$("as-assessor").value||S.staff[0],st:st,score:score,note:$("as-note").value||""});
+    save(); render(); toast(st==="已施測"? "已新增評估："+score+" 分（已施測）" : "已新增評估紀錄："+st);
+  }
+  else if(act==="assess-del"){ var cd=S.cases.find(function(x){return x.id===b.dataset.cid;}); cd.assessments=cd.assessments.filter(function(a){return a.id!==id;}); save(); render(); }
+  else if(act==="dice-add"){
+    var cdi=S.cases.find(function(x){return x.id===id;});
+    if(!$("dice-b").value.trim()){toast("請填行為描述");return;}
+    cdi.dice.push({id:uid(),date:$("dice-date").value||DEMO_TODAY,behavior:$("dice-b").value,cause:$("dice-c").value,intervention:$("dice-i").value,follow:$("dice-f").value});
+    save(); render(); toast("DICE 紀錄已新增（不計分）");
+  }
+  else if(act==="scale-add"){
+    var sn=$("scale-name").value.trim(), sv=$("scale-ver").value.trim(), sm=+$("scale-max").value;
+    if(!sn||!sv||!sm){toast("量表名稱、版本、滿分都要填");return;}
+    S.scales.push({name:sn,version:sv,max:sm}); save(); render(); toast("量表設定已新增");
+  }
+});
+/* 簡易輸入對話（取代 prompt，沙盒內可用） */
+function prompt2(label, cb){
+  openDlg('<h3 style="margin-top:0">'+esc(label)+'</h3><div class="field"><input id="p2-val" type="text" style="width:100%"></div><div class="rowflex"><button id="p2-ok">送出</button><button class="plain" data-act="dlg-close">取消</button></div>');
+  $("p2-ok").addEventListener("click",function(){ var v=$("p2-val").value; closeDlg(); cb(v); });
+}
+render();
+</script>
+</body>
+</html>
