@@ -364,28 +364,35 @@ function statusTag(st){
 }
 function renderHome(){
   var el=$("view-home");
+  var h=homeOverviewHtml();
+  h+='<div class="card"><h3 style="margin-top:0">三步試玩路徑</h3><ol style="margin:.3rem 0;padding-left:1.3rem">'
+    +'<li><b>排課：</b>到「講師填報」改一位講師的時段（截止後變更先到管理員待審核准）→ 回「季度排課」按「產生課表」，週課表與空缺會依新時段重算。</li>'
+    +'<li><b>請假與停課：</b>發布課表後，切到講師角色對某一堂提出請假 → 管理員確認後該堂變「待調整」，可套用代課／補課；兩者都沒有時可正式標記「停課」，並產生通知待辦。</li>'
+    +(canSeeCases()?'<li><b>個案複評：</b>到「個案與量表」選一位個案 → 新增一筆 0 分的定期評估 → 重新整理頁面，紀錄仍在且顯示「已施測・0 分」，不會變成未施測。</li>':'<li><b>講師視角：</b>講師看不到個案頁，也看不到課表草稿與鎖定標記，只看得到自己的已發布課表。</li>')
+    +'</ol></div>';
+  el.innerHTML=h;
+}
+function homeOverviewHtml(){
+  var h='<h2>總覽・'+esc(S.quarter.name)+'</h2>';
+  h+='<div class="grid c4">';
+  if(isLecturer()){
+    var mine=S.schedule.status==="已發布"? S.schedule.sessions.filter(function(s){return s.lecturerId===S.asLecturer && s.status!=="停課";}).length : 0;
+    h+='<div class="card stat"><span class="lbl">我的已發布課堂</span><b>'+mine+' 堂</b><div class="muted">僅顯示已發布版本</div></div>';
+    return h+'</div>';
+  }
   var unfilled=S.lecturers.filter(function(l){return l.submitStatus==="未填報";});
   var pendAvail=S.lecturers.filter(function(l){return l.pending;});
   var pendLeave=S.leaveRequests.filter(function(r){return r.status==="待確認";});
   var gaps=S.schedule.gaps||[];
   var wr=weekRange(DEMO_TODAY);
   var dueCases=[];
-  if(canSeeCases()){
-    S.cases.forEach(function(c){ if(c.status!=="在案")return; var nr=nextReview(c); if(nr && nr.next>=wr[0] && nr.next<=wr[1]) dueCases.push({c:c,nr:nr}); });
-  }
+  S.cases.forEach(function(c){ if(c.status!=="在案")return; var nr=nextReview(c); if(nr && nr.next>=wr[0] && nr.next<=wr[1]) dueCases.push({c:c,nr:nr}); });
   var doneN=S.schedule.sessions.filter(function(s){return s.status==="已完成";}).length;
   var stopN=S.schedule.sessions.filter(function(s){return s.status==="停課";}).length;
-  var h='<h2>總覽・'+esc(S.quarter.name)+'</h2>';
-  h+='<div class="grid c4">';
   h+='<div class="card stat"><span class="lbl">尚未填報講師</span><b>'+unfilled.length+' 人</b>'+(unfilled.length?'<ul>'+unfilled.map(function(l){return '<li>'+esc(l.name)+'</li>';}).join("")+'</ul>':'<div class="muted">全員已填報</div>')+'</div>';
   h+='<div class="card stat"><span class="lbl">待確認事項</span><b>'+(pendLeave.length+pendAvail.length)+' 件</b><ul><li>發布後請假待確認：'+pendLeave.length+' 件</li><li>截止後時段變更待審：'+pendAvail.length+' 件</li></ul></div>';
   h+='<div class="card stat"><span class="lbl">排不出的課</span><b>'+gaps.length+' 堂</b>'+(gaps.length?'<div class="muted">最新草稿仍有空缺，詳見「季度排課」。</div>':'<div class="muted">'+(S.schedule.status==="未產生"?"尚未產生課表":"目前無空缺")+'</div>')+'</div>';
-  if(canSeeCases()){
-    h+='<div class="card stat"><span class="lbl">本週待複評</span><b>'+dueCases.length+' 人</b>'+(dueCases.length?'<ul>'+dueCases.map(function(x){return '<li>'+esc(x.c.name)+'：'+fmtD(x.nr.next)+'</li>';}).join("")+'</ul>':'<div class="muted">本週（'+wr[0]+' ～ '+wr[1]+'）無到期複評</div>')+'</div>';
-  } else {
-    var mine=S.schedule.status==="已發布"? S.schedule.sessions.filter(function(s){return s.lecturerId===S.asLecturer && s.status!=="停課";}).length : 0;
-    h+='<div class="card stat"><span class="lbl">我的已發布課堂</span><b>'+mine+' 堂</b><div class="muted">僅顯示已發布版本</div></div>';
-  }
+  h+='<div class="card stat"><span class="lbl">本週待複評</span><b>'+dueCases.length+' 人</b>'+(dueCases.length?'<ul>'+dueCases.map(function(x){return '<li>'+esc(x.c.name)+'：'+fmtD(x.nr.next)+'</li>';}).join("")+'</ul>':'<div class="muted">本週（'+wr[0]+' ～ '+wr[1]+'）無到期複評</div>')+'</div>';
   h+='</div>';
   h+='<div class="card"><h3 style="margin-top:0">本季進度</h3><div class="rowflex">'
     +'<span>課表狀態：'+statusTag(S.schedule.status)+'</span>'
@@ -394,21 +401,14 @@ function renderHome(){
     +'<span>填報截止：'+fmtD(S.quarter.deadline)+'（已截止，之後的變更需管理員核准）</span></div>'
     +'<p class="muted" style="margin:.5rem 0 0">完成數以管理員或獲授權員工課後標記「已完成」為準；「已發布」不等於「已完成」。</p></div>';
   var openTodos=S.todos.filter(function(t){return !t.done;});
-  if(!isLecturer()){
-    h+='<div class="card"><h3 style="margin-top:0">停課通知待辦（'+openTodos.length+' 件未完成）</h3>';
-    if(!S.todos.length) h+='<p class="muted">目前沒有停課待辦。課程標記停課時，系統會自動建立一筆待辦，指派據點人員以官方 LINE 自行通知家屬（本頁不自動傳送）。</p>';
-    else h+=todoTable(S.todos);
-    h+='</div>';
-  }
-  if(pendLeave.length && !isLecturer()){
+  h+='<div class="card"><h3 style="margin-top:0">停課通知待辦（'+openTodos.length+' 件未完成）</h3>';
+  if(!S.todos.length) h+='<p class="muted">目前沒有停課待辦。課程標記停課時，系統會自動建立一筆待辦，指派據點人員以官方 LINE 自行通知家屬（本頁不自動傳送）。</p>';
+  else h+=todoTable(S.todos);
+  h+='</div>';
+  if(pendLeave.length){
     h+='<div class="card"><h3 style="margin-top:0">待確認請假</h3>'+leaveReqList(pendLeave)+'</div>';
   }
-  h+='<div class="card"><h3 style="margin-top:0">三步試玩路徑</h3><ol style="margin:.3rem 0;padding-left:1.3rem">'
-    +'<li><b>排課：</b>到「講師填報」改一位講師的時段（截止後變更先到管理員待審核准）→ 回「季度排課」按「產生課表」，週課表與空缺會依新時段重算。</li>'
-    +'<li><b>請假與停課：</b>發布課表後，切到講師角色對某一堂提出請假 → 管理員確認後該堂變「待調整」，可套用代課／補課；兩者都沒有時可正式標記「停課」，並產生通知待辦。</li>'
-    +(canSeeCases()?'<li><b>個案複評：</b>到「個案與量表」選一位個案 → 新增一筆 0 分的定期評估 → 重新整理頁面，紀錄仍在且顯示「已施測・0 分」，不會變成未施測。</li>':'<li><b>講師視角：</b>講師看不到個案頁，也看不到課表草稿與鎖定標記，只看得到自己的已發布課表。</li>')
-    +'</ol></div>';
-  el.innerHTML=h;
+  return h;
 }
 function todoTable(list){
   var h='<div class="tblwrap"><table><thead><tr><th>停課堂次</th><th>負責通知</th><th>家屬通知（官方 LINE 由人員自行傳送）</th><th></th></tr></thead><tbody>';
